@@ -24,37 +24,17 @@ namespace Crypto.EC.Maths.Prime
             return new FieldValue(i);
         }
 
-        public FieldValue Negate(FieldValue a)
-        {
-            return Value(-a.Value);
-        }
+        public FieldValue Negate(FieldValue a) => Value(-a.Value);
 
-        public FieldValue Add(FieldValue a, FieldValue b)
-        {
-            return Value(a.Value + b.Value);
-        }
+        public FieldValue Add(FieldValue a, FieldValue b) => Value(a.Value + b.Value);
+        public FieldValue Sub(FieldValue a, FieldValue b) => Value(a.Value - b.Value);
 
-        public FieldValue Sub(FieldValue a, FieldValue b)
-        {
-            return Value(a.Value - b.Value);
-        }
-
-        public FieldValue Multiply(FieldValue a, FieldValue b)
-        {
-            return Value(a.Value * b.Value);
-        }
-
-        public FieldValue Divide(FieldValue a, FieldValue b)
-        {
-            return Multiply(a, Invert(b));
-        }
+        public FieldValue Multiply(FieldValue a, FieldValue b) => Value(a.Value * b.Value);
+        public FieldValue Divide(FieldValue a, FieldValue b) => Multiply(a, Invert(b));
 
         private FieldValue Invert(FieldValue a)
         {
-            var result = ExtendedEuclidean(a.Value, Prime);
-            var gcd = result.Item1;
-            var x = result.Item2;
-            var y = result.Item3;
+            var (gcd, x, y) = ExtendedEuclidean(a.Value, Prime);
 
             SecurityAssert.Assert((a.Value * x + Prime * y) % Prime == gcd);
 
@@ -66,33 +46,28 @@ namespace Crypto.EC.Maths.Prime
 
             return Value(x);
         }
-
-        private void DualAssign<T>(out T a, out T b, T aValue, T bValue)
-        {
-            a = aValue;
-            b = bValue;
-        }
-
-        private Tuple<BigInteger, BigInteger, BigInteger> ExtendedEuclidean(BigInteger a, BigInteger b)
+        
+        private static (BigInteger GCD, BigInteger X, BigInteger Y) ExtendedEuclidean(BigInteger a, BigInteger b)
         {
             BigInteger s, oldS, t, oldT, r, oldR;
 
-            DualAssign(out s, out oldS, 0, 1);
-            DualAssign(out t, out oldT, 1, 0);
-            DualAssign(out r, out oldR, b, a);
+            (s, oldS) = (0, 1);
+            (t, oldT) = (1, 0);
+            (r, oldR) = (b, a);
 
             while (r != 0)
             {
                 var quotient = oldR / r;
-                DualAssign(out oldR, out r, r, oldR - quotient * r);
-                DualAssign(out oldS, out s, s, oldS - quotient * s);
-                DualAssign(out oldT, out t, t, oldT - quotient * t);
+                
+                (oldR, r) = (r, oldR - quotient * r);
+                (oldS, s) = (s, oldS - quotient * s);
+                (oldT, t) = (t, oldT - quotient * t);
             }
 
-            return Tuple.Create(oldR, oldS, oldT);
+            return (oldR, oldS, oldT);
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
@@ -100,14 +75,8 @@ namespace Crypto.EC.Maths.Prime
             return other != null && Equals(other);
         }
 
-        protected bool Equals(PrimeField other)
-        {
-            return Prime.Equals(other.Prime);
-        }
+        protected bool Equals(PrimeField other) => Prime.Equals(other.Prime);
 
-        public override int GetHashCode()
-        {
-            return Prime.GetHashCode();
-        }
+        public override int GetHashCode() => Prime.GetHashCode();
     }
 }

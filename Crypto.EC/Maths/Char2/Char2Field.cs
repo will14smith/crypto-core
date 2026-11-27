@@ -92,7 +92,7 @@ namespace Crypto.EC.Maths.Char2
 
             while (u != 1)
             {
-                var j = u.GetBitLength() - v.GetBitLength();
+                var j = (int) (u.GetBitLength() - v.GetBitLength());
                 if (j < 0)
                 {
                     (u, v) = (v, u);

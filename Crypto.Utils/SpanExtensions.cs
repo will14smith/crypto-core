@@ -20,12 +20,12 @@ namespace Crypto.Utils
         }
     }
 
-    public ref struct TwoSplitResult<T>
+    public readonly ref struct TwoSplitResult<T>
     {
         public readonly Span<T> Pre;
         public readonly Span<T> Post;
 
-        public TwoSplitResult(in Span<T> pre, in Span<T> post)
+        public TwoSplitResult(Span<T> pre, Span<T> post)
         {
             Pre = pre;
             Post = post;
@@ -42,7 +42,7 @@ namespace Crypto.Utils
         public readonly ReadOnlySpan<T> Pre;
         public readonly ReadOnlySpan<T> Post;
 
-        public ReadOnlyTwoSplitResult(in ReadOnlySpan<T> pre, in ReadOnlySpan<T> post)
+        public ReadOnlyTwoSplitResult(ReadOnlySpan<T> pre, ReadOnlySpan<T> post)
         {
             Pre = pre;
             Post = post;

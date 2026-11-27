@@ -36,12 +36,12 @@ namespace Crypto.Certificates
             return result;
         }
 
-        private static Option<Tuple<PEMData, int>> TryReadPEM(string input, int offset = 0)
+        private static Option<(PEMData Data, int EndIndex)> TryReadPEM(string input, int offset = 0)
         {
             var header = HeaderRegex.Match(input, offset);
             if (!header.Success)
             {
-                return Option.None<Tuple<PEMData, int>>();
+                return Option.None<(PEMData, int)>();
             }
 
             var dataStartIndex = offset + header.Length;
@@ -53,7 +53,7 @@ namespace Crypto.Certificates
 
             if (footerIndex < 0)
             {
-                return Option.None<Tuple<PEMData, int>>();
+                return Option.None<(PEMData, int)>();
             }
 
             var dataStr = input.Substring(dataStartIndex, footerIndex - dataStartIndex);
@@ -62,7 +62,7 @@ namespace Crypto.Certificates
             var pemData = new PEMData(title, data);
             var endIndex = footerIndex + footer.Length;
 
-            return Option.Some(Tuple.Create(pemData, endIndex));
+            return Option.Some((pemData, endIndex));
         }
     }
 

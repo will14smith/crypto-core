@@ -2,6 +2,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using System.Threading;
 using Crypto.Certificates;
 using Crypto.TLS.IO;
@@ -43,7 +44,7 @@ namespace Crypto.TestProgram
 
             LoadCertificates(serviceProvider.GetRequiredService<CertificateManager>());
 
-            var server = new TcpListener(IPAddress.Any, 4433);
+            var server = new TcpListener(IPAddress.Loopback, 4433);
             server.Start();
 
             while (true)
@@ -77,8 +78,21 @@ namespace Crypto.TestProgram
                 var reader = new StreamReader(stream);
                 var writer = new StreamWriter(stream) {AutoFlush = true};
 
-                var msg = reader.ReadLine();
-                writer.WriteLine("Thanks! Your message was: " + msg);
+                var msg = new StringBuilder();
+                
+                var requestLine = reader.ReadLine();
+                msg.AppendLine(requestLine);
+
+                while (true)
+                {
+                    var headerLine = reader.ReadLine();
+                    if (string.IsNullOrEmpty(headerLine))
+                        break; // End of headers
+                    
+                    msg.AppendLine(headerLine);
+                }
+                
+                writer.Write($"HTTP/1.1 200 OK\r\nContent-Length: {msg.Length}\r\n\r\n" + msg);
             }
             catch (Exception ex)
             {

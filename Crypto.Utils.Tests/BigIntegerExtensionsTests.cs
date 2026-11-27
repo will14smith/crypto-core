@@ -21,7 +21,7 @@ namespace Crypto.Utils.Tests
         }
 
         [Theory]
-        [InlineData("0", 1)]
+        [InlineData("0", 0)]
         [InlineData("1", 1)]
         [InlineData("255", 8)]
         [InlineData("256", 9)]

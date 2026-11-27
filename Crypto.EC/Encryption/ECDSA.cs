@@ -42,7 +42,7 @@ namespace Crypto.EC.Encryption
             _publicKey = ecParams.PublicKey.Point;
             _privateKey = ecParams.PrivateKey?.D;
 
-            _ln = _domain.Order.GetBitLength();
+            _ln = (int) _domain.Order.GetBitLength();
             _nField = new PrimeField(_domain.Order);
         }
 
